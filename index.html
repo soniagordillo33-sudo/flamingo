@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>AR Sonia – Flamingo 🦩</title>
+
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:#000; overflow:hidden; }
+
+    #hud {
+      position:fixed; bottom:0; left:0; right:0; z-index:9999;
+      padding:16px 20px 26px;
+      background:linear-gradient(to top,rgba(80,0,60,0.9) 55%,transparent);
+      color:#fff; display:flex; flex-direction:column;
+      align-items:center; gap:7px; pointer-events:none;
+      transition:opacity 0.6s ease;
+    }
+    #hud .badge { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#f9a8d4; font-weight:800; }
+    #hud .instruction { font-size:15px; text-align:center; line-height:1.55; color:rgba(255,255,255,.92); }
+    #hud .marker-hint { display:flex; align-items:center; gap:9px; margin-top:3px; font-size:13px; color:#fbcfe8; }
+    .hiro-icon { width:38px; height:38px; border:2px solid #f472b6; border-radius:5px; padding:2px; background:#fff; flex-shrink:0; }
+
+    #status-dot {
+      position:fixed; top:18px; right:18px; z-index:9999;
+      width:13px; height:13px; border-radius:50%;
+      background:#f87171; animation:pulse-red 1.8s infinite; transition:background .4s;
+    }
+    #status-dot.found { background:#4ade80; animation:pulse-green 1.8s infinite; }
+    @keyframes pulse-red {
+      0%   { box-shadow:0 0 0 0   rgba(248,113,113,.65); }
+      70%  { box-shadow:0 0 0 9px rgba(248,113,113,0);   }
+      100% { box-shadow:0 0 0 0   rgba(248,113,113,0);   }
+    }
+    @keyframes pulse-green {
+      0%   { box-shadow:0 0 0 0   rgba(74,222,128,.65); }
+      70%  { box-shadow:0 0 0 9px rgba(74,222,128,0);   }
+      100% { box-shadow:0 0 0 0   rgba(74,222,128,0);   }
+    }
+  </style>
+</head>
+<body>
+
+<div id="status-dot"></div>
+
+<div id="hud">
+  <span class="badge">✦ Realidad Aumentada · Sonia Gordillo ✦</span>
+  <p class="instruction">Apunta la cámara al marcador <strong>Hiro</strong><br>y aparecerá el flamingo 🦩</p>
+  <div class="marker-hint">
+    <svg class="hiro-icon" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+      <rect width="60" height="60" fill="#fff"/>
+      <rect x="6"  y="6"  width="48" height="48" fill="#000"/>
+      <rect x="12" y="12" width="36" height="36" fill="#fff"/>
+      <rect x="18" y="18" width="24" height="24" fill="#000"/>
+      <rect x="24" y="24" width="12" height="12" fill="#fff"/>
+    </svg>
+    <span>Busca "hiro marker AR.js" en Google e imprímelo</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ESCENA AR
+═══════════════════════════════════════════════════ -->
+<a-scene
+  embedded
+  arjs="sourceType:webcam; debugUIEnabled:false; detectionMode:mono_and_matrix; matrixCodeType:3x3;"
+  vr-mode-ui="enabled:false"
+  renderer="logarithmicDepthBuffer:true; precision:medium;"
+  loading-screen="enabled:false"
+>
+
+  <a-marker type="pattern" preset="hiro" id="hiro-marker">
+
+    <!-- ══════════════════════════════════════════
+         LUCES — iluminan todos los colores bien
+    ══════════════════════════════════════════ -->
+    <a-light type="ambient"     color="#ffe0f0" intensity="0.9"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="2.0" position="1 4 2"></a-light>
+    <a-light type="directional" color="#ff80c0" intensity="0.6" position="-2 1 -1"></a-light>
+    <a-light type="point"       color="#ffffff" intensity="0.8" position="0 3 0" distance="8"></a-light>
+
+    <!-- ══════════════════════════════════════════
+         FLAMINGO — hecho con primitivas A-Frame
+         Todo el grupo gira en Y (rotación rápida)
+    ══════════════════════════════════════════ -->
+    <a-entity id="flamingo-group"
+      position="0 0 0"
+      animation="property:rotation; from:0 0 0; to:0 360 0; loop:true; dur:2500; easing:linear"
+    >
+
+      <!-- PATAS (2 cilindros finos rosa oscuro) -->
+      <a-cylinder color="#c2185b" radius="0.03" height="0.55"
+        position="-0.09 0.27 0" material="metalness:0.1; roughness:0.7">
+      </a-cylinder>
+      <a-cylinder color="#c2185b" radius="0.03" height="0.55"
+        position="0.09 0.27 0" material="metalness:0.1; roughness:0.7">
+      </a-cylinder>
+
+      <!-- RODILLAS (bolitas pequeñas) -->
+      <a-sphere color="#e91e8c" radius="0.05" position="-0.09 0.27 0"></a-sphere>
+      <a-sphere color="#e91e8c" radius="0.05" position="0.09 0.27 0"></a-sphere>
+
+      <!-- PIES (conos achatados) -->
+      <a-cone color="#ad1457" radius-bottom="0.1" radius-top="0.01" height="0.06"
+        position="-0.09 0.02 0.04" rotation="-80 0 0">
+      </a-cone>
+      <a-cone color="#ad1457" radius-bottom="0.1" radius-top="0.01" height="0.06"
+        position="0.09 0.02 0.04" rotation="-80 0 0">
+      </a-cone>
+
+      <!-- CUERPO (elipsoide rosa brillante) -->
+      <a-sphere color="#f06292" radius="0.32"
+        position="0 0.75 0" scale="1 0.85 0.75"
+        material="metalness:0.15; roughness:0.45; color:#f06292">
+      </a-sphere>
+
+      <!-- ALA izquierda -->
+      <a-sphere color="#e91e8c" radius="0.22"
+        position="-0.28 0.75 0" scale="0.55 0.7 0.4"
+        material="metalness:0.1; roughness:0.5"
+        animation="property:position; from:-0.28 0.75 0; to:-0.32 0.82 0; loop:true; dur:900; dir:alternate; easing:easeInOutSine">
+      </a-sphere>
+
+      <!-- ALA derecha -->
+      <a-sphere color="#e91e8c" radius="0.22"
+        position="0.28 0.75 0" scale="0.55 0.7 0.4"
+        material="metalness:0.1; roughness:0.5"
+        animation="property:position; from:0.28 0.75 0; to:0.32 0.82 0; loop:true; dur:900; dir:alternate; easing:easeInOutSine">
+      </a-sphere>
+
+      <!-- CUELLO (cilindro curvo simulado con 3 segmentos) -->
+      <a-cylinder color="#f48fb1" radius="0.07" height="0.32"
+        position="0.05 1.06 0.05" rotation="15 0 -8"
+        material="metalness:0.1; roughness:0.5">
+      </a-cylinder>
+      <a-cylinder color="#f48fb1" radius="0.065" height="0.28"
+        position="0.08 1.32 0.1" rotation="30 0 -5"
+        material="metalness:0.1; roughness:0.5">
+      </a-cylinder>
+      <a-cylinder color="#f48fb1" radius="0.06" height="0.24"
+        position="0.13 1.55 0.14" rotation="55 0 5"
+        material="metalness:0.1; roughness:0.5">
+      </a-cylinder>
+
+      <!-- CABEZA -->
+      <a-sphere color="#f8bbd0" radius="0.16"
+        position="0.19 1.7 0.17"
+        material="metalness:0.05; roughness:0.6">
+      </a-sphere>
+
+      <!-- OJO izquierdo (bolita negra + pupila) -->
+      <a-sphere color="#212121" radius="0.04" position="0.2 1.74 0.29"></a-sphere>
+      <a-sphere color="#ffffff" radius="0.015" position="0.205 1.755 0.325"></a-sphere>
+
+      <!-- PICO — dos partes: superior e inferior -->
+      <a-box color="#ff8f00" width="0.16" height="0.04" depth="0.055"
+        position="0.32 1.69 0.17" rotation="0 0 -8"
+        material="metalness:0.2; roughness:0.5">
+      </a-box>
+      <a-box color="#e65100" width="0.14" height="0.035" depth="0.05"
+        position="0.32 1.655 0.17" rotation="0 0 8"
+        material="metalness:0.2; roughness:0.5">
+      </a-box>
+      <!-- Punta negra del pico -->
+      <a-sphere color="#111111" radius="0.025" position="0.4 1.673 0.17"></a-sphere>
+
+      <!-- PLUMAS de la cola (conos) -->
+      <a-cone color="#e91e8c" radius-bottom="0.06" radius-top="0.01" height="0.28"
+        position="-0.1 0.9 -0.22" rotation="-35 10 5"
+        material="metalness:0.1; roughness:0.6">
+      </a-cone>
+      <a-cone color="#f06292" radius-bottom="0.05" radius-top="0.01" height="0.24"
+        position="0 0.88 -0.25" rotation="-40 0 0"
+        material="metalness:0.1; roughness:0.6">
+      </a-cone>
+      <a-cone color="#e91e8c" radius-bottom="0.05" radius-top="0.01" height="0.22"
+        position="0.1 0.9 -0.22" rotation="-35 -10 -5"
+        material="metalness:0.1; roughness:0.6">
+      </a-cone>
+
+    </a-entity>
+    <!-- fin flamingo-group -->
+
+    <!-- ══════════════════════════════════════════
+         TEXTO FLOTANTE — nombre con efecto levitando
+    ══════════════════════════════════════════ -->
+    <a-text
+      value="✨ Sonia Gordillo ✨"
+      align="center"
+      color="#ffffff"
+      width="3.2"
+      position="0 2.5 0"
+      font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"
+      shader="msdf"
+      negate="false"
+      side="double"
+      animation="property:position; from:0 2.5 0; to:0 2.75 0; loop:true; dur:1500; dir:alternate; easing:easeInOutSine"
+    ></a-text>
+
+    <!-- Destello bajo el nombre -->
+    <a-ring
+      color="#f9a8d4"
+      radius-inner="0.3" radius-outer="0.55"
+      position="0 2.42 0"
+      rotation="-90 0 0"
+      material="shader:flat; opacity:0.35"
+      animation="property:rotation; from:-90 0 0; to:-90 360 0; loop:true; dur:4000; easing:linear"
+    ></a-ring>
+
+    <!-- Sombra suave debajo del flamingo -->
+    <a-ellipse
+      semi-major-axis="0.7" semi-minor-axis="0.45"
+      rotation="-90 0 0" position="0 0.003 0"
+      color="#3d0020" opacity="0.28"
+      material="shader:flat"
+    ></a-ellipse>
+
+  </a-marker>
+
+  <a-entity camera></a-entity>
+
+</a-scene>
+
+<script>
+  const marker = document.getElementById('hiro-marker');
+  const dot    = document.getElementById('status-dot');
+  const hud    = document.getElementById('hud');
+
+  marker.addEventListener('markerFound', () => {
+    dot.classList.add('found');
+    hud.style.opacity = '0';
+  });
+  marker.addEventListener('markerLost', () => {
+    dot.classList.remove('found');
+    hud.style.opacity = '1';
+  });
+</script>
+
+</body>
+</html>
